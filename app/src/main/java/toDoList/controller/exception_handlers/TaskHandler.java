@@ -19,4 +19,11 @@ public class TaskHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body(message);
     }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<String> catchAll(Exception e) {
+        String message = "Ошибка сервера";
+        log.error("Вызвано исключение: {}, сообщение: {}", e.getClass().getSimpleName(), e.getMessage());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(message);
+    }
 }

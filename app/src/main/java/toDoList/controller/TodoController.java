@@ -20,28 +20,35 @@ public class TodoController {
 
     private final TodoService todoService;
 
+    @GetMapping("/{id}")
+     public ResponseEntity<TaskDto> getTaskById (Long id){
+        return todoService.getTaskById(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @Operation(summary = "Получить все задачи", description = "Возвращает список всех задач")
     @GetMapping
     public List<TaskDto> getAllTasks() {
         return todoService.getAllTasks();
     }
 
-    @Operation(summary = "Отфильтровать задачи по статусу", description = "Возвращает список задач с определенным статусом")
+    @Operation(summary = "Отфильтровать задачи по статусу", description = "Возвращает список задач с определенным статусом(TODO, IN_PROGRESS, DONE")
     @GetMapping("/filter")
     public List<TaskDto> filterTaskByStatus(@RequestParam TaskStatus status) {
         return todoService.filterTaskByStatusAsc(status);
     }
 
-    @Operation(summary = "Отсортировать задачи по статусу", description = "Возвращает список всех задач, отсортированных по статусу")
-    @GetMapping("/sort/status")
-    public List<TaskDto> sortTaskByStatus() {
-        return todoService.sortTaskByStatusAsc();
-    }
-
-    @Operation(summary = "Отсортировать задачи по сроку", description = "Возвращает список всех задач, отсортированных по сроку")
-    @GetMapping("/sort/deadline")
-    public List<TaskDto> sortTaskByDeadline() {
-        return todoService.sortTaskByDeadlineAsc();
+    @Operation(summary = "Отсортировать задачи", description = "Возвращает список всех задач, отсортированных по: status или deadline")
+    @GetMapping("/sort")
+    public List<TaskDto> sortTasks(@RequestParam String by) {
+        if ("status".equalsIgnoreCase(by)) {
+            return todoService.sortTaskByStatusAsc();
+        } else if ("deadline".equalsIgnoreCase(by)) {
+            return todoService.sortTaskByDeadlineAsc();
+        } else {
+            throw new IllegalArgumentException("Недопустимое значение параметра сортировки: " + by);
+        }
     }
 
     @Operation(summary = "Создать новую задачу", description = "Создает новую задачу с заданными параметрами")

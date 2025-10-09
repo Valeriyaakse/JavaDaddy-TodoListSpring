@@ -1,5 +1,7 @@
 package toDoList;
 
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import toDoList.dto.TaskDto;
 import toDoList.dto.TaskMapper;
 import toDoList.entity.Task;
@@ -23,13 +25,15 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class TodoServiceTest {
 
+    @Mock
     private TaskRepository taskRepository;
-    private TodoService todoService;
+
     private TaskMapper taskMapper;
+
+    private TodoService todoService;
 
     @BeforeEach
     void setup() {
-        taskRepository = mock(TaskRepository.class);
         taskMapper = new TaskMapper();
         todoService = new TodoService(taskRepository, taskMapper);
     }
@@ -52,8 +56,8 @@ public class TodoServiceTest {
 
     @Test
     public void save_ShouldConvertDtoToEntityAndBack() {
-        TaskDto dto = new TaskDto( "New Task", "New Description", LocalDate.now(), "TODO");
-        dto.setId(1L);
+        TaskDto dto = new TaskDto(1L, "New Task", "New Description", LocalDate.now(), "TODO");
+
         Task savedEntity = new Task("New Task", "New Description", LocalDate.now());
         savedEntity.setId(1L);
 
@@ -150,7 +154,7 @@ public class TodoServiceTest {
         Long id = 1L;
         task.setId(id);
         when(taskRepository.existsById(id)).thenReturn(true);
-        doNothing().when(taskRepository).deleteById(id);
+//        doNothing().when(taskRepository).deleteById(id);
         todoService.deleteTask(id);
         verify(taskRepository, times(1)).deleteById(id);
     }

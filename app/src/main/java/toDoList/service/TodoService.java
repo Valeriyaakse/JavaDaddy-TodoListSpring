@@ -15,7 +15,6 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class TodoService {
     private final TaskRepository taskRepository;
     private final TaskMapper taskMapper;
@@ -24,6 +23,7 @@ public class TodoService {
         return taskRepository.findById(id).map(taskMapper::toDto);
     }
 
+    @Transactional
     public TaskDto save(TaskDto taskDto) {
         Task task = taskMapper.toEntity(taskDto);
         Task saved = taskRepository.save(task);
@@ -40,14 +40,13 @@ public class TodoService {
 
     public List<TaskDto> sortTaskByStatusAsc(){
         return taskRepository.findAllByOrderByTaskStatusAsc().stream().map(taskMapper::toDto).toList();
-
     }
 
     public List<TaskDto> filterTaskByStatusAsc(TaskStatus status){
        return taskRepository.findAllByTaskStatus(status).stream().map(taskMapper::toDto).toList();
-
     }
 
+    @Transactional
     public void deleteTask(Long id) {
         if (taskRepository.existsById(id)) {
             taskRepository.deleteById(id);

@@ -1,6 +1,7 @@
 package toDoList.entity;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
@@ -14,6 +15,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @ToString
+@NoArgsConstructor
 public class Task {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,9 +33,6 @@ public class Task {
 
     @Column(name = "deadline")
     private LocalDate deadline;
-
-    public Task() {
-    }
 
     public Task(String taskName, String taskBody, LocalDate deadline){
         this.taskName = taskName;
