@@ -1,6 +1,7 @@
 package toDoList.controller;
 
 import jakarta.validation.constraints.Min;
+import org.springframework.validation.annotation.Validated;
 import toDoList.dto.TaskDto;
 import toDoList.entity.TaskStatus;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,6 +18,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/tasks")
 @AllArgsConstructor
+@Validated
 public class TodoController {
 
     private final TodoService todoService;
