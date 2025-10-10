@@ -28,15 +28,12 @@ public class TodoServiceTest {
     @Mock
     private TaskRepository taskRepository;
 
+    @Mock
     private TaskMapper taskMapper;
 
+    @InjectMocks
     private TodoService todoService;
 
-    @BeforeEach
-    void setup() {
-        taskMapper = new TaskMapper();
-        todoService = new TodoService(taskRepository, taskMapper);
-    }
 
     @Test
    public void getAllTasks_ShouldReturnOfTaskDto_Success(){
@@ -46,6 +43,10 @@ public class TodoServiceTest {
                 new Task("Task3", "TaskBody3", LocalDate.now().plusDays(2))
         );
         when(taskRepository.findAll()).thenReturn(tasks);
+        when(taskMapper.toDto(any(Task.class))).thenAnswer(invocation -> {
+            Task task = invocation.getArgument(0);
+            return new TaskDto(null, task.getTaskName(), task.getTaskBody(), task.getDeadline(), null);
+        });
         List<TaskDto> findTaskDto = todoService.getAllTasks();
         Assertions.assertEquals(tasks.size(), findTaskDto.size());
         for (int i = 0; i < tasks.size(); i++) {
@@ -61,6 +62,8 @@ public class TodoServiceTest {
         Task savedEntity = new Task("New Task", "New Description", LocalDate.now());
         savedEntity.setId(1L);
 
+        when(taskMapper.toEntity(any())).thenReturn(savedEntity);
+        when(taskMapper.toDto(any(Task.class))).thenReturn(dto);
         when(taskRepository.save(any(Task.class))).thenReturn(savedEntity);
 
         TaskDto result = todoService.save(dto);
@@ -76,8 +79,9 @@ public class TodoServiceTest {
         Long id = 1L;
         Task task = new Task("Task1", "Body1", LocalDate.now());
         task.setId(id);
+        TaskDto dto = new TaskDto(id, task.getTaskName(), task.getTaskBody(), task.getDeadline(), "TODO");
         when(taskRepository.findById(id)).thenReturn(Optional.of(task));
-
+        when(taskMapper.toDto(task)).thenReturn(dto);
         Optional<TaskDto> result = todoService.getTaskById(id);
 
         Assertions.assertTrue(result.isPresent());
@@ -106,6 +110,10 @@ public class TodoServiceTest {
         );
         tasks.forEach(task -> task.setTaskStatus(status));
         when(taskRepository.findAllByOrderByTaskStatusAsc()).thenReturn(tasks);
+        when(taskMapper.toDto(any(Task.class))).thenAnswer(invocation -> {
+            Task task = invocation.getArgument(0);
+            return new TaskDto(null, task.getTaskName(), task.getTaskBody(), task.getDeadline(), task.getTaskStatus().name());
+        });
         List<TaskDto> sortedTaskByStatus = todoService.sortTaskByStatusAsc();
         Assertions.assertEquals(tasks.size(), sortedTaskByStatus.size());
         for (int i = 0; i < tasks.size(); i++) {
@@ -122,6 +130,10 @@ public class TodoServiceTest {
                 new Task("Task3", "TaskBody3", LocalDate.now().plusDays(2))
         );
         when(taskRepository.findAllByOrderByDeadlineAsc()).thenReturn(tasks);
+        when(taskMapper.toDto(any(Task.class))).thenAnswer(invocation -> {
+            Task task = invocation.getArgument(0);
+            return new TaskDto(null, task.getTaskName(), task.getTaskBody(), task.getDeadline(), null);
+        });
         List<TaskDto> sortedTaskByDeadline = todoService.sortTaskByDeadlineAsc();
         Assertions.assertEquals(tasks.size(), sortedTaskByDeadline.size());
         for (int i = 0; i < tasks.size(); i++) {
@@ -140,6 +152,10 @@ public class TodoServiceTest {
         );
         tasks.forEach(task -> task.setTaskStatus(status));
         when(taskRepository.findAllByTaskStatus(status)).thenReturn(tasks);
+        when(taskMapper.toDto(any(Task.class))).thenAnswer(invocation -> {
+            Task task = invocation.getArgument(0);
+            return new TaskDto(null, task.getTaskName(), task.getTaskBody(), task.getDeadline(), null);
+        });
         List<TaskDto> filteredTasksByStatus = todoService.filterTaskByStatusAsc(status);
         Assertions.assertEquals(tasks.size(), filteredTasksByStatus.size());
         for (int i = 0; i < tasks.size(); i++) {

@@ -1,5 +1,6 @@
 package toDoList.controller;
 
+import jakarta.validation.constraints.Min;
 import toDoList.dto.TaskDto;
 import toDoList.entity.TaskStatus;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,7 +22,7 @@ public class TodoController {
     private final TodoService todoService;
 
     @GetMapping("/{id}")
-     public ResponseEntity<TaskDto> getTaskById (Long id){
+     public ResponseEntity<TaskDto> getTaskById (@PathVariable @Min(1) Long id){
         return todoService.getTaskById(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
