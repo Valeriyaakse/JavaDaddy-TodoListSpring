@@ -1,5 +1,6 @@
 package toDoList.controller;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import org.springframework.validation.annotation.Validated;
 import toDoList.dto.TaskDto;
@@ -18,13 +19,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/tasks")
 @AllArgsConstructor
-@Validated
 public class TodoController {
 
     private final TodoService todoService;
 
     @GetMapping("/{id}")
-     public ResponseEntity<TaskDto> getTaskById (@PathVariable @Min(1) Long id){
+     public ResponseEntity<TaskDto> getTaskById (@Valid @PathVariable Long id){
         return todoService.getTaskById(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
